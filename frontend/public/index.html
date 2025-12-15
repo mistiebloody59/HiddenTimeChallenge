@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hidden Time Challenge — ZAMA</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Mono&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg1: #0b0710;
+            --bg2: #0f0920;
+            --neon1: #7C3CFF;
+            --neon2: #00E6FF;
+            --glass: rgba(255, 255, 255, 0.04);
+            --accent: rgba(124, 60, 255, 0.14);
+            --muted: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            background: radial-gradient(600px 300px at 10% 10%, rgba(124, 60, 255, 0.08), transparent),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+            color: #eaeefb;
+            -webkit-font-smoothing: antialiased;
+            padding: 28px;
+        }
+
+        /* App wrapper */
+        .app {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width:980px) {
+            .app {
+                grid-template-columns: 1fr;
+                padding: 12px
+            }
+        }
+
+        /* Left column — card */
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 10px 40px rgba(12, 8, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* neon lines */
+        .card:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(124, 60, 255, 0.03) 30%, rgba(0, 230, 255, 0.02) 70%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--neon1), var(--neon2));
+            box-shadow: 0 6px 30px rgba(124, 60, 255, 0.18), 0 2px 10px rgba(0, 230, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: #041025;
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            margin: 0
+        }
+
+        .brand p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        /* Wallet area */
+        .wallet {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--neon1), #4b21b8);
+            color: #030217;
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(124, 60, 255, 0.14);
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+        }
+
+        .small {
+            font-size: 13px;
+            padding: 8px 10px;
+        }
+
+        .meta {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Right column — main */
+        .main {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0.008));
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 6px 30px rgba(8, 6, 20, 0.55);
+        }
+
+        .panel h2 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #dfe8ff
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 10px
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .field {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        input[type="text"],
+        input[type="number"],
+        .time-input {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 12px;
+            border-radius: 10px;
+            color: #eaf0ff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        .time-input:focus {
+            box-shadow: 0 6px 24px rgba(124, 60, 255, 0.08);
+            border-color: rgba(124, 60, 255, 0.38);
+        }
+
+        .big-cta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .handle {
+            font-family: "Fira Mono", monospace;
+            font-size: 13px;
+            color: #b9c7ff;
+            background: linear-gradient(90deg, rgba(124, 60, 255, 0.02), transparent);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.36));
+            color: #dff5ff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .neon {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(0, 230, 255, 0.08), rgba(124, 60, 255, 0.08));
+            border: 1px solid rgba(124, 60, 255, 0.18);
+            box-shadow: 0 6px 30px rgba(0, 230, 255, 0.04), 0 2px 8px rgba(124, 60, 255, 0.06);
+            color: #bfe9ff;
+            font-weight: 700;
+        }
+
+        /* footer note */
+        .foot {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        /* small helper */
+        .kbd {
+            font-family: "Fira Mono";
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.03)
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- LEFT: Overview + Wallet -->
+        <div class="card">
+            <div class="brand">
+                <div class="logo">HT</div>
+                <div>
+                    <h1>Hidden Time Challenge</h1>
+                    <p>Encrypted times · privacy-first ranking</p>
+                </div>
+            </div>
+
+            <div class="wallet">
+                <button id="connectBtn" class="btn">Connect Wallet</button>
+                <button id="initBtn" class="btn ghost small">Init Relayer</button>
+            </div>
+
+            <div class="meta">
+                <div>Account: <span id="acct" class="kbd">—</span></div>
+                <div>Network: <span id="chain" class="kbd">—</span></div>
+                <div>Contract: <span id="contractAddr" class="kbd">0xFEA7...D8c</span></div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div style="display:flex; gap:10px; align-items:center; justify-content:space-between">
+                <div style="display:flex;flex-direction:column">
+                    <small style="color:var(--muted)">Quick tips</small>
+                    <div class="foot">Enter time as <strong>MM:SS</strong> or total seconds. Smaller => better rank
+                        (gold).</div>
+                </div>
+                <div>
+                    <button id="helpBtn" class="btn ghost small">How it works</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: Main interactions -->
+        <div class="main">
+            <!-- Submit panel -->
+            <div class="panel">
+                <h2>Submit your hidden time</h2>
+                <div class="hint">Encrypt a time measurement. Contract will return only a rank (bronze / silver / gold).
+                </div>
+
+                <div class="row" style="margin-bottom:10px">
+                    <div class="field" style="flex:0 0 210px">
+                        <label>Time (MM:SS)</label>
+                        <input id="timeMMSS" class="time-input" placeholder="e.g. 02:37" />
+                    </div>
+
+                    <div class="field">
+                        <label>Or total seconds</label>
+                        <input id="timeSeconds" type="number" min="0" placeholder="157" />
+                    </div>
+                </div>
+
+                <div class="big-cta">
+                    <button id="submitBtn" class="btn">Encrypt & Submit</button>
+                    <button id="getHandleBtn" class="btn ghost">Get Decision Handle</button>
+                    <div class="handle" id="handleOut">— handle —</div>
+                </div>
+
+                <div class="result" id="submitResult" style="display:none">
+                    <div id="rankBadge" class="neon">—</div>
+                    <div id="rankText">No result yet</div>
+                </div>
+            </div>
+
+            <!-- Decrypt panel -->
+            <div class="panel">
+                <h2>Decrypt a result</h2>
+                <div class="hint">Use public decrypt (anyone) or user decrypt (you, with ephemeral keypair).</div>
+
+                <div class="row" style="margin-bottom:10px">
+                    <div class="field">
+                        <label>Decision handle</label>
+                        <input id="decryptHandle" type="text"
+                            placeholder="paste bytes32 handle or leave to use your latest" />
+                    </div>
+                    <div style="flex:0 0 170px; display:flex; gap:8px; align-items:center">
+                        <button id="publicBtn" class="btn small">Public decrypt</button>
+                        <button id="userBtn" class="btn small ghost">User decrypt</button>
+                    </div>
+                </div>
+
+                <div id="decryptResult" class="result" style="display:none">
+                    <div id="decVal" class="neon">—</div>
+                    <div id="decText">—</div>
+                </div>
+            </div>
+
+            <!-- Admin panel minimal -->
+            <div class="panel">
+                <h2>Owner — Set thresholds</h2>
+                <div class="hint">Owner can upload encrypted thresholds (bronze/silver/gold). Hidden from public.</div>
+
+                <div class="row" style="margin-bottom:10px">
+                    <div class="field">
+                        <label>Bronze threshold (seconds)</label>
+                        <input id="thrBronze" type="number" min="0" placeholder="e.g. 9999" />
+                    </div>
+                    <div class="field">
+                        <label>Silver threshold (seconds)</label>
+                        <input id="thrSilver" type="number" min="0" placeholder="e.g. 200" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label>Gold threshold (seconds)</label>
+                        <input id="thrGold" type="number" min="0" placeholder="e.g. 120" />
+                    </div>
+                    <div style="flex:0 0 160px">
+                        <button id="setThrBtn" class="btn ghost">Encrypt & Set</button>
+                    </div>
+                </div>
+
+                <div style="height:10px"></div>
+                <div class="foot">Only contract owner may call setThresholds.</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+        /* ============================================================
+           Hidden Time Challenge — Frontend (Format A, Neon UI)
+           Uses: ethers (CDN) + Zama Relayer SDK (CDN)
+           NOTE: Relayer SDK APIs used:
+             initSDK(), createInstance(SepoliaConfig), createEncryptedInput(...)
+             enc.add64 / enc.encrypt(), relayer.publicDecrypt(), relayer.userDecrypt()
+           ============================================================ */
+
+        const CONTRACT_ADDR = "0xFEA7784aCA7E2B1285E0db9a364450B00e1BdC8c";
+
+        /* Minimal ABI matching the HiddenTimeChallenge contract from spec */
+        const ABI = [
+            {
+                name: "submit", type: "function", stateMutability: "nonpayable",
+                inputs: [{ name: "encTime", type: "bytes32" }, { name: "proof", type: "bytes" }], outputs: []
+            },
+            {
+                name: "getDecisionHandle", type: "function", stateMutability: "view",
+                inputs: [{ name: "who", type: "address" }], outputs: [{ type: "bytes32" }]
+            },
+            {
+                name: "setThresholds", type: "function", stateMutability: "nonpayable",
+                inputs: [{ type: "bytes32" }, { type: "bytes32" }, { type: "bytes32" }, { type: "bytes" }], outputs: []
+            },
+            { name: "owner", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }
+        ];
+
+        let provider, signer, contract, relayer;
+        let accountAddr = null;
+        let lastDecisionHandle = null;
+
+        // Small UI helpers
+        const $ = id => document.getElementById(id);
+        function setText(id, v) { const el = $(id); if (el) el.textContent = v; }
+        function show(id, show = true) { const el = $(id); if (!el) return; el.style.display = show ? 'flex' : 'none'; }
+        function prettyHandle(h) {
+            if (!h) return "—";
+            return String(h).slice(0, 10) + "…" + String(h).slice(-6);
+        }
+
+        /* Zama Logger (neon-friendly) */
+        /* ========================================================
+           ZAMA • Branded Logger
+           ======================================================== */
+        const Z = {
+            log(...args) {
+                console.log(
+                    "%c[ZAMA]%c " + args.join(" "),
+                    "background:#6c47ff;color:#fff;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#e8e0ff;font-weight:500;"
+                );
+            },
+            event(...args) {
+                console.log(
+                    "%c⚡ EVENT%c " + args.join(" "),
+                    "background:#b598ff;color:#000;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#dcd2ff;font-weight:500;"
+                );
+            },
+            step(...args) {
+                console.log(
+                    "%c🔧 STEP%c " + args.join(" "),
+                    "background:#8a6eff;color:#fff;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#f2eaff;font-weight:500;"
+                );
+            },
+            tx(...args) {
+                console.log(
+                    "%c📡 TX%c " + args.join(" "),
+                    "background:#3d2c78;color:#fff;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#d8ccff;font-weight:500;"
+                );
+            },
+            ok(...args) {
+                console.log(
+                    "%c✔ SUCCESS%c " + args.join(" "),
+                    "background:#32d18a;color:#000;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#caffea;font-weight:500;"
+                );
+            },
+            warn(...args) {
+                console.log(
+                    "%c⚠ WARNING%c " + args.join(" "),
+                    "background:#ffcf5f;color:#000;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#fff5d6;font-weight:500;"
+                );
+            },
+            error(...args) {
+                console.log(
+                    "%c✖ ERROR%c " + args.join(" "),
+                    "background:#ff6b6b;color:#000;padding:3px 6px;border-radius:4px;font-weight:bold;",
+                    "color:#ffeaea;font-weight:500;"
+                );
+            },
+            block(title, obj) {
+                console.log(
+                    "%c" + title,
+                    "background:#6c47ff;color:#fff;font-weight:bold;padding:5px 10px;border-radius:6px;margin-top:6px;"
+                );
+                console.log(obj);
+            }
+        };
+
+        // First message
+        Z.log("ZAMA Logger initialized");
+
+
+        /* Load libs: ethers and relayer-sdk (CDN) */
+        const [{ BrowserProvider, Contract }, relayerSdk] = await Promise.all([
+            import("https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"),
+            import("https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js").catch(e => {
+                // try alternative CDN if the main one 404s
+                return import("https://cdn.jsdelivr.net/gh/zama-ai/relayer-sdk-js@latest/relayer-sdk-js.js")
+            })
+        ]);
+
+        const { createInstance, initSDK, SepoliaConfig, generateKeypair } = relayerSdk;
+
+        /* Wire UI buttons */
+        $("connectBtn").onclick = connectWallet;
+        $("initBtn").onclick = initRelayer;
+        $("submitBtn").onclick = submitEncryptedTime;
+        $("getHandleBtn").onclick = getDecisionHandle;
+        $("publicBtn").onclick = publicDecrypt;
+        $("userBtn").onclick = userDecrypt;
+        $("setThrBtn").onclick = setThresholds;
+        $("helpBtn").onclick = () => alert(
+            "Flow:\n\n1) Connect wallet → init relayer\n2) Input your time (MM:SS or seconds) → Encrypt & Submit\n3) Contract stores encrypted time and returns a decision handle\n4) Anyone can publicDecrypt the handle, or the submitter can userDecrypt it with EIP-712."
+        );
+
+        /* ---------- Wallet connect ---------- */
+        async function connectWallet() {
+            try {
+                Z.event("Connect wallet");
+
+                provider = new BrowserProvider(window.ethereum);
+                await window.ethereum.request({ method: "eth_requestAccounts" });
+                signer = await provider.getSigner();
+                accountAddr = await signer.getAddress();
+
+                const net = await provider.getNetwork();
+                Z.block("🔌 Wallet connected", { account: accountAddr, chainId: net.chainId });
+
+                setText("acct", accountAddr);
+                setText("chain", net.chainId);
+                contract = new Contract(CONTRACT_ADDR, ABI, signer);
+
+                $("connectBtn").textContent = "Connected ✔";
+
+                await initRelayer();
+            } catch (e) {
+                Z.error("connectWallet failed", e);
+                alert("Connect wallet failed");
+            }
+        }
+
+
+        /* ---------- Init Relayer SDK ---------- */
+        async function initRelayer() {
+            try {
+                Z.event("Init Relayer SDK");
+                setText("initBtn", "Initializing...");
+
+                await initSDK();
+                relayer = await createInstance({ ...SepoliaConfig, network: window.ethereum, debug: true });
+
+                Z.ok("Relayer initialized");
+                setText("initBtn", "Relayer ready ✓");
+            } catch (e) {
+                Z.error("initRelayer failed", e);
+                setText("initBtn", "Init failed");
+                alert("Relayer init failed — check console");
+            }
+        }
+
+
+        /* ---------- Helper: parse time ---------- */
+        function parseTime() {
+            const mmss = $("timeMMSS").value.trim();
+            const secsField = $("timeSeconds").value.trim();
+
+            if (secsField !== "") {
+                const s = Number(secsField);
+                if (Number.isFinite(s) && s >= 0) return Math.floor(s);
+            }
+
+            if (mmss) {
+                const m = mmss.split(":");
+                if (m.length === 2) {
+                    const minutes = Number(m[0]); const seconds = Number(m[1]);
+                    if (Number.isFinite(minutes) && Number.isFinite(seconds)) {
+                        return Math.floor(minutes * 60 + seconds);
+                    }
+                }
+            }
+            return null;
+        }
+
+        /* ---------- Submit encrypted time ---------- */
+        async function submitEncryptedTime() {
+            if (!relayer || !contract || !accountAddr)
+                return alert("Connect wallet & init relayer first");
+
+            const secs = parseTime();
+            if (secs === null) return alert("Invalid time");
+
+            try {
+                Z.event("Submit encrypted time");
+                $("submitBtn").textContent = "Encrypting...";
+
+                const enc = relayer.createEncryptedInput(CONTRACT_ADDR, accountAddr);
+                enc.add64(secs);
+
+                Z.step("Encrypting input...");
+                const { handles, inputProof } = await enc.encrypt();
+                Z.block("🔐 ENCRYPTED HANDLES", handles);
+                Z.block("📄 INPUT PROOF", inputProof);
+
+                $("submitBtn").textContent = "Submitting tx...";
+                Z.tx("Calling submit(...)");
+                const tx = await contract.submit(handles[0], inputProof);
+                Z.tx("TX sent", tx.hash);
+
+                await tx.wait();
+                Z.ok("submit() confirmed");
+
+                lastDecisionHandle = await contract.getDecisionHandle(accountAddr);
+                Z.log("Decision handle:", lastDecisionHandle);
+
+                $("handleOut").textContent = prettyHandle(lastDecisionHandle);
+                $("decryptHandle").value = lastDecisionHandle;
+                $("submitBtn").textContent = "Encrypt & Submit";
+
+            } catch (e) {
+                Z.error("submitEncryptedTime failed", e);
+                $("submitBtn").textContent = "Encrypt & Submit";
+                alert("Submit failed");
+            }
+        }
+
+
+        /* ---------- Get decision handle ---------- */
+        async function getDecisionHandle() {
+            if (!contract || !accountAddr) return alert("Connect wallet");
+            try {
+                const h = await contract.getDecisionHandle(accountAddr);
+                lastDecisionHandle = h;
+                $("handleOut").textContent = prettyHandle(h);
+                $("decryptHandle").value = h;
+                Z.ok("Decision handle:", h);
+            } catch (e) {
+                Z.err("getDecisionHandle", e);
+                alert("failed to get decision handle");
+            }
+        }
+
+        /* ---------- Public decrypt ---------- */
+        async function publicDecrypt() {
+            if (!relayer) return alert("Init relayer first");
+            const h = $("decryptHandle").value.trim() || lastDecisionHandle;
+            if (!h) return alert("No handle provided");
+
+            Z.event("Public decrypt");
+            Z.step("Decrypting handle:", h);
+
+            try {
+                const out = await relayer.publicDecrypt([h]);
+                Z.block("🌐 PUBLIC DECRYPT RESULT", out);
+
+                const firstKey = Object.keys(out)[0];
+                const valObj = out[firstKey];
+                const val = valObj[h] ?? valObj.value ?? valObj;
+
+                Z.ok("Decrypted =", val);
+                renderDecrypted(val);
+            } catch (e) {
+                Z.error("publicDecrypt failed", e);
+                alert("Public decrypt failed");
+            }
+
+            $("publicBtn").textContent = "Public decrypt";
+        }
+
+
+        /* ---------- User decrypt (ephemeral keypair + EIP-712) ---------- */
+        async function userDecrypt() {
+            if (!relayer || !signer) return alert("Connect wallet");
+            const h = $("decryptHandle").value.trim() || lastDecisionHandle;
+            if (!h) return alert("No handle provided");
+
+            try {
+                Z.event("User decrypt");
+                $("userBtn").textContent = "Preparing key...";
+
+                const kp = await generateKeypair();
+                Z.block("🔑 USER KEYS", kp);
+
+                const startTs = Math.floor(Date.now() / 1000).toString();
+                const daysValid = "7";
+
+                const eip = relayer.createEIP712(kp.publicKey, [CONTRACT_ADDR], startTs, daysValid);
+                Z.block("🧾 EIP-712", eip);
+
+                const sig = await signer.signTypedData(
+                    eip.domain,
+                    { UserDecryptRequestVerification: eip.types.UserDecryptRequestVerification },
+                    eip.message
+                );
+                Z.log("Signature:", sig);
+
+                Z.tx("Calling userDecrypt()");
+                const result = await relayer.userDecrypt(
+                    [{ handle: h, contractAddress: CONTRACT_ADDR }],
+                    kp.privateKey, kp.publicKey,
+                    sig.replace("0x", ""),
+                    [CONTRACT_ADDR],
+                    accountAddr,
+                    startTs, daysValid
+                );
+
+                Z.block("🔐 USER DECRYPT RESULT", result);
+
+                const first = Object.values(result)[0];
+                const val = first.value ?? first;
+
+                Z.ok("Decrypted =", val);
+                renderDecrypted(val);
+
+            } catch (e) {
+                Z.error("userDecrypt failed", e);
+                alert("User decrypt failed");
+            }
+
+            $("userBtn").textContent = "User decrypt";
+        }
+
+
+        /* ---------- Render decrypted value (rank) ---------- */
+        function renderDecrypted(raw) {
+            // Some deployments return numeric rank: 1=bronze,2=silver,3=gold
+            // If a boolean -> treat true = allowed (map to silver), but prefer numeric
+            let num = null;
+            if (typeof raw === "object" && raw !== null) {
+                // try to read nested fields
+                if (raw.value != null) num = Number(raw.value);
+                else if (raw.result != null) num = Number(raw.result);
+            } else {
+                num = Number(raw);
+            }
+
+            const badge = $("rankBadge");
+            const text = $("rankText");
+            const decVal = $("decVal");
+            const decText = $("decText");
+
+            if (Number.isFinite(num) && num >= 1) {
+                let label = "Bronze";
+                if (num === 3) label = "Gold";
+                else if (num === 2) label = "Silver";
+                badge.textContent = label.toUpperCase();
+                // color tweak
+                if (num === 3) badge.style.background = "linear-gradient(90deg,#ffde59,#ff6b6b)";
+                else if (num === 2) badge.style.background = "linear-gradient(90deg,#7C3CFF,#00E6FF)";
+                else badge.style.background = "linear-gradient(90deg,#8B8B8B,#3b3b3b)";
+                text.textContent = `Rank: ${label} (raw: ${String(raw)})`;
+                show("submitResult", true);
+            } else {
+                // fallback for boolean or unknown value
+                const isOk = raw === true || raw === "true" || raw === 1 || raw === "1";
+                badge.textContent = isOk ? "ALLOWED" : "DENIED";
+                badge.style.background = isOk ? "linear-gradient(90deg,#7C3CFF,#00E6FF)" : "linear-gradient(90deg,#666,#222)";
+                text.textContent = `Decoded: ${String(raw)}`;
+                show("submitResult", true);
+            }
+
+            // Also fill decrypt panel
+            decVal.textContent = String(raw).slice(0, 16);
+            decText.textContent = "Decrypted value";
+            show("decryptResult", true);
+        }
+
+        /* ---------- Admin: set thresholds ---------- */
+        async function setThresholds() {
+            if (!relayer || !contract || !signer)
+                return alert("Connect wallet first");
+
+            Z.event("Set encrypted thresholds");
+
+            const bronze = Number($("thrBronze").value || 0);
+            const silver = Number($("thrSilver").value || 0);
+            const gold = Number($("thrGold").value || 0);
+
+            try {
+                const owner = await contract.owner();
+                const addr = await signer.getAddress();
+
+                if (owner.toLowerCase() !== addr.toLowerCase()) {
+                    Z.error("NOT OWNER");
+                    return alert("You are not owner");
+                }
+
+                const enc = relayer.createEncryptedInput(CONTRACT_ADDR, addr);
+                enc.add64(bronze);
+                enc.add64(silver);
+                enc.add64(gold);
+
+                Z.step("Encrypting thresholds...");
+                const { handles, inputProof } = await enc.encrypt();
+
+                Z.block("🔐 THRESHOLD HANDLES", handles);
+                Z.block("📄 THRESHOLD PROOF", inputProof);
+
+                $("setThrBtn").textContent = "Setting...";
+                Z.tx("Calling setThresholds()");
+                const tx = await contract.setThresholds(handles[0], handles[1], handles[2], inputProof);
+                await tx.wait();
+
+                Z.ok("Thresholds updated");
+                $("setThrBtn").textContent = "Encrypt & Set";
+
+            } catch (e) {
+                Z.error("setThresholds failed", e);
+                $("setThrBtn").textContent = "Encrypt & Set";
+                alert("Set thresholds failed");
+            }
+        }
+
+
+    </script>
+</body>
+
+</html>
